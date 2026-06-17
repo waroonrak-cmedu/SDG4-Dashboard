@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDG4 Interactive Dashboard - จังหวัดเชียงใหม่ 2569</title>
+    <!-- Google Fonts: Outfit & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0a0d16 0%, #111526 100%);
+            --glass-bg: rgba(22, 28, 48, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.07);
+            --glass-highlight: rgba(255, 255, 255, 0.12);
+            --text-primary: #f8f9fa;
+            --text-secondary: #a0aec0;
+            --text-muted: #718096;
+            --color-sdg4: #c5192d;
+            --color-accent: #00f2fe;
+            --color-accent-gradient: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-danger: #ef4444;
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', 'Outfit', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 280px;
+            background: rgba(13, 17, 33, 0.85);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            padding: 2.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 3rem;
+            padding: 0 0.5rem;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--color-sdg4);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(197, 25, 45, 0.4);
+        }
+
+        .logo-text h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(120deg, #fff 40%, var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .menu-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            border: 1px solid transparent;
+        }
+
+        .menu-item:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.05);
+            transform: translateX(5px);
+        }
+
+        .menu-item.active {
+            color: #fff;
+            background: linear-gradient(135deg, rgba(197, 25, 45, 0.2) 0%, rgba(197, 25, 45, 0.05) 100%);
+            border-color: rgba(197, 25, 45, 0.3);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .menu-item i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+            transition: var(--transition-smooth);
+        }
+
+        .menu-item.active i {
+            color: #ff3344;
+            text-shadow: 0 0 10px rgba(255, 51, 68, 0.5);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 1rem 0.5rem 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .reporter-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .reporter-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .reporter-details h4 {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .reporter-details p {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Main Content Styling */
+        .main-content {
+            margin-left: 280px;
+            flex-grow: 1;
+            padding: 2.5rem;
+            min-height: 100vh;
+        }
+
+        /* Header Bar */
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .title-section h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .title-section p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .badge-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: var(--color-warning);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.08);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--color-warning);
+            animation: pulse-dot 1.5s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.5; }
+        }
+
+        /* Dashboard Tabs Content */
+        .tab-content {
+            display: none;
+            animation: fade-in 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards Layout */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+            cursor: pointer;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--color-sdg4);
+            opacity: 0.7;
+        }
+
+        .metric-card.accent::before {
+            background: var(--color-accent-gradient);
+        }
+        .metric-card.success::before {
+            background: var(--color-success);
+        }
+        .metric-card.warning::before {
+            background: var(--color-warning);
+        }
+
+        .metric-icon {
+            align-self: flex-end;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            margin-bottom: -0.5rem;
+            opacity: 0.5;
+            transition: var(--transition-smooth);
+        }
+
+        .metric-card:hover .metric-icon {
+            transform: scale(1.15);
+            opacity: 0.8;
+            color: var(--text-primary);
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-trend {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .metric-trend.up { color: var(--color-success); }
+        .metric-trend.down { color: var(--color-danger); }
+
+        /* Dashboard Columns */
+        .content-row {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .col-8 { width: 66.66%; }
+        .col-4 { width: 33.33%; }
+        .col-6 { width: 50%; }
+        .col-12 { width: 100%; }
+
+        .dashboard-box {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 1.75rem;
+            height: 100%;
+        }
+
+        .box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .box-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .box-title i {
+            color: var(--color-sdg4);
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 320px;
+        }
+
+        /* Activity Table Styling */
+        .data-table-container {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.88rem;
+        }
+
+        .data-table th {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+        }
+
+        .data-table tbody tr {
+            transition: var(--transition-smooth);
+        }
+
+        .data-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Badges inside tables */
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .badge.success {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--color-success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .badge.warning {
+            background: rgba(245, 158, 11, 0.12);
+            color: var(--color-warning);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .badge.info {
+            background: rgba(59, 130, 246, 0.12);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .text-right { text-align: right; }
+        .text-bold { font-weight: 600; }
+
+        /* SDG4 Indicators Interactive Selector */
+        .sub-nav {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(10, 13, 22, 0.4);
+            padding: 0.35rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--glass-border);
+            overflow-x: auto;
+        }
+
+        .sub-nav-btn {
+            background: transparent;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            white-space: nowrap;
+        }
+
+        .sub-nav-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .sub-nav-btn.active {
+            color: #fff;
+            background: var(--color-sdg4);
+            box-shadow: 0 4px 10px rgba(197, 25, 45, 0.3);
+        }
+
+        .indicator-panel {
+            display: none;
+            animation: fade-in 0.3s ease-out;
+        }
+
+        .indicator-panel.active {
+            display: block;
+        }
+
+        /* Stat Grid */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-box {
+            background: rgba(10, 13, 22, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Timeline / Roadmaps list */
+        .insight-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .insight-item {
+            background: rgba(10, 13, 22, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            gap: 1.25rem;
+            align-items: flex-start;
+            transition: var(--transition-smooth);
+        }
+
+        .insight-item:hover {
+            transform: translateX(3px);
+            border-color: rgba(255, 255, 255, 0.08);
+            background: rgba(10, 13, 22, 0.4);
+        }
+
+        .insight-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .insight-badge.danger {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--color-danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .insight-badge.success {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--color-success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .insight-badge.info {
+            background: rgba(59, 130, 246, 0.12);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .insight-content h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 0.35rem;
+        }
+
+        .insight-content p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(10, 13, 22, 0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Detail List styling */
+        .bullet-list {
+            margin-left: 1.25rem;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .bullet-list li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1200px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .content-row {
+                flex-direction: column;
+            }
+            .col-8, .col-4, .col-6 {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="logo-area">
+            <div class="logo-icon">4</div>
+            <div class="logo-text">
+                <h1>SDG4 Quality</h1>
+                <p>CHIANG MAI PROVINCE</p>
+            </div>
+        </div>
+
+        <ul class="menu-list">
+            <li class="menu-item active" onclick="switchTab('overview', this)">
+                <i class="fa-solid fa-chart-line"></i> ภาพรวม & ดัชนีชี้วัด
+            </li>
+            <li class="menu-item" onclick="switchTab('budget', this)">
+                <i class="fa-solid fa-wallet"></i> ติดตามงบประมาณ
+            </li>
+            <li class="menu-item" onclick="switchTab('indicators', this)">
+                <i class="fa-solid fa-graduation-cap"></i> ข้อมูลเป้าหมายย่อย
+            </li>
+            <li class="menu-item" onclick="switchTab('insights', this)">
+                <i class="fa-solid fa-lightbulb"></i> ปัญหา & ข้อเสนอแนะ
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="reporter-info">
+                <div class="reporter-avatar">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div class="reporter-details">
+                    <h4>วรุณรักษ์ สมหวัง</h4>
+                    <p>นร.นโยบายและแผนชำนาญการ</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        
+        <!-- Header Bar -->
+        <div class="header-bar">
+            <div class="title-section">
+                <h2 id="page-title">สรุปภาพรวมการดำเนินงานขับเคลื่อน SDG4</h2>
+                <p>ระบบติดตามความก้าวหน้าดัชนีชี้วัดการศึกษาที่ยั่งยืน จังหวัดเชียงใหม่ ปีงบประมาณ 2569</p>
+            </div>
+            <div class="badge-section">
+                <div class="status-badge">
+                    <div class="status-dot"></div>
+                    ประจำไตรมาสที่ 2 / 2569
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 1: OVERVIEW -->
+        <div id="tab-overview" class="tab-content active">
+            <!-- Metrics Grid -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <i class="fa-solid fa-hand-holding-dollar metric-icon"></i>
+                    <span class="metric-label">งบประมาณโครงการทั้งหมด</span>
+                    <span class="metric-value">130,000 ฿</span>
+                    <span class="metric-trend"><i class="fa-solid fa-info-circle"></i> ได้รับจัดสรรงวดแรก 75%</span>
+                </div>
+                <div class="metric-card accent">
+                    <i class="fa-solid fa-file-invoice-dollar metric-icon"></i>
+                    <span class="metric-label">ใช้จ่ายไปแล้วสะสม</span>
+                    <span class="metric-value">72,540 ฿</span>
+                    <span class="metric-trend up"><i class="fa-solid fa-chart-pie"></i> คิดเป็นร้อยละ 55.80</span>
+                </div>
+                <div class="metric-card success">
+                    <i class="fa-solid fa-bullseye metric-icon"></i>
+                    <span class="metric-label">การรายงานผลตามดัชนีชี้วัด</span>
+                    <span class="metric-value">90.00%</span>
+                    <span class="metric-trend up"><i class="fa-solid fa-check-double"></i> ผ่านเกณฑ์ขั้นต่ำ 80%</span>
+                </div>
+                <div class="metric-card warning">
+                    <i class="fa-solid fa-person-chalkboard metric-icon"></i>
+                    <span class="metric-label">อัตราการพัฒนาศักยภาพครู</span>
+                    <span class="metric-value">91.49%</span>
+                    <span class="metric-trend up"><i class="fa-solid fa-arrow-trend-up"></i> มีคะแนนพัฒนาการสะสม</span>
+                </div>
+            </div>
+
+            <!-- Content Rows -->
+            <div class="content-row">
+                <div class="col-8">
+                    <div class="dashboard-box">
+                        <div class="box-header">
+                            <h3 class="box-title"><i class="fa-solid fa-circle-info"></i> ความก้าวหน้าของโครงการติดตามความก้าวหน้าการบรรลุเป้าหมาย</h3>
+                        </div>
+                        <p style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 1.5rem;">
+                            สำนักงานศึกษาธิการจังหวัดเชียงใหม่ ดำเนินการโครงการติดตามความก้าวหน้าและจัดทำฐานข้อมูลเพื่อติดตามสถานะการจัดการศึกษาของเชียงใหม่ผ่านตัวชี้วัดย่อย 10 ประการ โดยในครึ่งปีแรกได้ขับเคลื่อนกิจกรรมสำคัญอย่างเป็นรูปธรรม เช่น การจัดทำกรอบแนวทางการประเมินผล และการเสริมศักยภาพครูผู้สอนชั้นประถมศึกษาในหัวข้อการพัฒนาการอ่านเขียนด้วยแนวคิด Data Driven ร่วมกับเหล่ากาชาดจังหวัด
+                        </p>
+                        
+                        <div class="stat-grid">
+                            <div class="stat-box">
+                                <div class="stat-num" style="color: var(--color-success);">74.47%</div>
+                                <div class="stat-label">ครูผู้สอบผ่านเกณฑ์ทดสอบระดับสูง (>70%)</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-num" style="color: var(--color-accent);">1 ฐานข้อมูล</div>
+                                <div class="stat-label">โครงสร้าง Data Governance ผ่าน Power BI</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-num" style="color: var(--color-warning);">9 ตัวชี้วัด</div>
+                                <div class="stat-label">รวบรวมข้อมูลเสร็จสิ้นจากทั้งหมด 10 ตัวชี้วัดย่อย</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-4">
+                    <div class="dashboard-box">
+                        <div class="box-header">
+                            <h3 class="box-title"><i class="fa-solid fa-chart-simple"></i> พัฒนาการความรู้ของครู (กิจกรรมอบรม)</h3>
+                        </div>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="prePostChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-row">
+                <div class="col-12">
+                    <div class="dashboard-box">
+                        <div class="box-header">
+                            <h3 class="box-title"><i class="fa-solid fa-spinner"></i> สถานะการดำเนินกิจกรรมโครงการ 7 กิจกรรมย่อย</h3>
+                        </div>
+                        <div class="data-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>กิจกรรมหลัก</th>
+                                        <th>กลุ่มเป้าหมาย</th>
+                                        <th>ความเชื่อมโยง SDG4</th>
+                                        <th class="text-right">งบประมาณจัดสรร</th>
+                                        <th class="text-right">ใช้จ่ายจริง</th>
+                                        <th>สถานะการดำเนินงาน</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="text-bold">กิจกรรมที่ 1: วางแผน กำหนดกรอบแนวทางโครงการฯ</td>
+                                        <td>บุคลากรที่เกี่ยวข้อง</td>
+                                        <td>ทุกตัวชี้วัดย่อย</td>
+                                        <td class="text-right">-</td>
+                                        <td class="text-right">0 ฿</td>
+                                        <td><span class="badge success">เสร็จสิ้นแล้ว</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-bold">กิจกรรมที่ 2: คัดเลือกสถานศึกษาต้นแบบ (Best Practices)</td>
+                                        <td>สถานศึกษาในจังหวัด</td>
+                                        <td>ทุกตัวชี้วัดย่อย</td>
+                                        <td class="text-right">17,850 ฿</td>
+                                        <td class="text-right">14,680 ฿</td>
+                                        <td><span class="badge warning">อยู่ระหว่างดำเนินการ</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-bold">กิจกรรมที่ 3: อบรมเชิงปฏิบัติการพัฒนาการอ่านออกเขียนได้</td>
+                                        <td>ครูผู้สอน ป.1-3</td>
+                                        <td>4.1 และ 4.6</td>
+                                        <td class="text-right">57,450 ฿</td>
+                                        <td class="text-right">57,860 ฿</td>
+                                        <td><span class="badge success">เสร็จสิ้นแล้ว</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-bold">กิจกรรมที่ 4: ประชุมคณะทำงานทบทวน SDG4 Roadmap</td>
+                                        <td>คณะทำงานระดับจังหวัด</td>
+                                        <td>ทุกตัวชี้วัดย่อย</td>
+                                        <td class="text-right">11,300 ฿</td>
+                                        <td class="text-right">0 ฿</td>
+                                        <td><span class="badge info">เตรียมดำเนินการ</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-bold">กิจกรรมที่ 5: ประชุมจัดทำข้อมูลสารสนเทศ (2 ครั้ง)</td>
+                                        <td>คณะทำงานข้อมูลจังหวัด</td>
+                                        <td>ทุกตัวชี้วัดย่อย</td>
+                                        <td class="text-right">23,200 ฿</td>
+                                        <td class="text-right">0 ฿</td>
+                                        <td><span class="badge info">เตรียมดำเนินการ</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-bold">กิจกรรมที่ 6: ประชุมติดตามผลการดำเนินงานข้ามหน่วยงาน</td>
+                                        <td>หน่วยงานส่วนกลาง & พื้นที่</td>
+                                        <td>ทุกตัวชี้วัดย่อย</td>
+                                        <td class="text-right">17,440 ฿</td>
+                                        <td class="text-right">0 ฿</td>
+                                        <td><span class="badge info">เตรียมดำเนินการ</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-bold">กิจกรรมที่ 7: สรุปและพิมพ์รายงานผลการเผยแพร่</td>
+                                        <td>ผู้บริหาร & สาธารณะ</td>
+                                        <td>ทุกตัวชี้วัดย่อย</td>
+                                        <td class="text-right">2,760 ฿</td>
+                                        <td class="text-right">0 ฿</td>
+                                        <td><span class="badge info">เตรียมดำเนินการ</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: BUDGET TRACKER -->
+        <div id="tab-budget" class="tab-content">
+            <div class="content-row">
+                <div class="col-8">
+                    <div class="dashboard-box">
+                        <div class="box-header">
+                            <h3 class="box-title"><i class="fa-solid fa-chart-column"></i> เปรียบเทียบงบประมาณจัดสรรจริงกับการเบิกจ่ายรายกิจกรรม</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="budgetBarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-4">
+                    <div class="dashboard-box">
+                        <div class="box-header">
+                            <h3 class="box-title"><i class="fa-solid fa-chart-pie"></i> สัดส่วนการเบิกจ่ายงบประมาณสะสม</h3>
+                        </div>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="budgetPieChart"></canvas>
+                        </div>
+                        <div style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem;">
+                                <span>ยอดงบประมาณทั้งโครงการ:</span>
+                                <span class="text-bold" style="color: #fff;">130,000 บาท</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem;">
+                                <span>ยอดเงินจัดสรรงวดแรก (75%):</span>
+                                <span class="text-bold" style="color: var(--color-warning);">97,500 บาท</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem;">
+                                <span>ใช้จ่ายจริงไปแล้วสะสม:</span>
+                                <span class="text-bold" style="color: var(--color-success);">72,540 บาท</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.5rem;">
+                                <span>เงินคงเหลือเทียบยอดรับจัดสรรจริง (75%):</span>
+                                <span class="text-bold" style="color: var(--color-accent);">24,960 บาท</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget Detail Cards -->
+            <div class="content-row">
+                <div class="col-6">
+                    <div class="dashboard-box">
+                        <div class="box-header">
+                            <h3 class="box-title"><i class="fa-solid fa-tag"></i> การคุมการใช้งบส่วนที่ดำเนินงานเสร็จสิ้น</h3>
+                        </div>
+                        <div style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7;">
+                            <p class="text-bold" style="color: #fff; margin-bottom: 0.5rem;">กิจกรรมที่ 2: คัดเลือกสถานศึกษาต้นแบบ (Best Practices)</p>
+                            <ul class="bullet-list" style="margin-bottom: 1.5rem;">
+                                <li>งบประมาณที่วางไว้: 17,850 บาท</li>
+                                <li>ยอดเบิกจ่ายสะสม: 14,680 บาท (ค่าดำเนินการ 4,680 บาท + ค่าวัสดุอุปกรณ์ 10,000 บาท)</li>
+                                <li>งบประมาณคงเหลือคงบัญชี: 3,170 บาท</li>
+                            </ul>
+                            
+                            <p class="text-bold" style="color: #fff; margin-bottom: 0.5rem;">กิจกรรมที่ 3: การอบรมพัฒนาการอ่านเขียนของนักเรียนโดยใช้บริบทเป็นฐาน</p>
+                            <ul class="bullet-list">
+                                <li>งบประมาณที่วางไว้: 57,450 บาท</li>
+                                <li>ยอดเบิกจ่ายสะสม: 57,860 บาท (ค่าวิทยากรและเบ็ดเตล็ด 54,306 บาท + ค่าวัสดุ 3,554 บาท)</li>
+                                <li>สถานะงบประมาณ: เบิกจ่ายเกินกรอบย่อย 410 บาท (บริหารจัดการดุลจากเงินคงเหลืออื่น)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6">
+                    <div class="dashboard-box">
+                        <div class="box-header">
+                            <h3 class="box-title"><i class="fa-solid fa-hourglass-half"></i> แผนจัดสรรงบประมาณคงเหลือครึ่งปีหลัง</h3>
+                        </div>
+                        <div style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7;">
+                            <p style="margin-bottom: 1rem;">งบประมาณที่เตรียมไว้ใช้ในการขับเคลื่อนกิจกรรมที่ 4 - 7 ในไตรมาสที่ 3 และ 4 ประกอบด้วย:</p>
+                            <ul class="bullet-list">
+                                <li>**กิจกรรมที่ 4 (Roadmap):** 11,300 บาท (ทบทวนดัชนีชี้วัดระดับจังหวัด)</li>
+                                <li>**กิจกรรมที่ 5 (ฐานข้อมูลสารสนเทศ):** 23,200 บาท (ประสานข้อมูล 2 ครั้ง)</li>
+                                <li>**กิจกรรมที่ 6 (ประชุมร่วมกับส่วนกลาง):** 17,440 บาท (ติดตามผลบูรณาการ)</li>
+                                <li>**กิจกรรมที่ 7 (การสรุปรายงานผล):** 2,760 บาท (เพื่อจัดพิมพ์เล่มสมบูรณ์และเผยแพร่)</li>
+                            </ul>
+                            <div style="margin-top: 1rem; padding: 1rem; border-radius: 12px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.2); color: #fff;">
+                                <i class="fa-solid fa-circle-question"></i> **ข้อเสนอแนะทางการคลัง:** หน่วยงานส่วนกลางควรปรับกระบวนการและจัดสรรงบประมาณโครงการให้ทันตั้งแต่ไตรมาสที่ 1 เพื่อป้องกันความล่าช้าในการเริ่มต้นดำเนินโครงการในส่วนภูมิภาค
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: SDG4 INDICATORS -->
+        <div id="tab-indicators" class="tab-content">
+            <!-- Sub tabs navigation -->
+            <div class="sub-nav">
+                <button class="sub-nav-btn active" onclick="switchSubTab('ind-4-1', this)">เป้าหมายย่อย 4.1 & 4.6 (การศึกษาขั้นพื้นฐาน & การรู้หนังสือ)</button>
+                <button class="sub-nav-btn" onclick="switchSubTab('ind-4-2', this)">เป้าหมายย่อย 4.2 (เด็กปฐมวัย)</button>
+                <button class="sub-nav-btn" onclick="switchSubTab('ind-4-3', this)">เป้าหมายย่อย 4.3 & 4.4 (ทักษะสายอาชีพ & เทคโนโลยี)</button>
+                <button class="sub-nav-btn" onclick="switchSubTab('ind-4-5', this)">เป้าหมายย่อย 4.5 & 4.c (ความเท่าเทียมทางเพศ & คุณภาพครู)</button>
+                <button class="sub-nav-btn" onclick="switchSubTab('ind-4-a', this)">เป้าหมายย่อย 4.a (สภาพแวดล้อมทางการเรียนรู้)</button>
+            </div>
+
+            <!-- Sub Tab Content 4.1 & 4.6 -->
+            <div id="ind-4-1" class="indicator-panel active">
+                <div class="content-row">
+                    <div class="col-8">
+                        <div class="dashboard-box">
+                            <div class="box-header">
+                                <h3 class="box-title"><i class="fa-solid fa-graduation-cap"></i> คะแนนผลสัมฤทธิ์ทางการศึกษา O-NET & RT จ.เชียงใหม่ (ปีการศึกษา 2567)</h3>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="onetChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="dashboard-box">
+                            <div class="box-header">
+                                <h3 class="box-title"><i class="fa-solid fa-check"></i> อัตราการสำเร็จการศึกษา</h3>
+                            </div>
+                            <div class="stat-grid" style="grid-template-columns: 1fr; gap: 1rem;">
+                                <div class="stat-box" style="display: flex; justify-content: space-between; align-items: center; text-align: left; padding: 1rem;">
+                                    <div>
+                                        <div class="stat-num" style="font-size: 1.4rem;">88.99%</div>
+                                        <div class="stat-label">ประถมศึกษา (ป.6)</div>
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted); text-align: right;">
+                                        สำเร็จ 20,273 คน<br>จากสมัคร 22,782 คน
+                                    </div>
+                                </div>
+                                <div class="stat-box" style="display: flex; justify-content: space-between; align-items: center; text-align: left; padding: 1rem;">
+                                    <div>
+                                        <div class="stat-num" style="font-size: 1.4rem; color: var(--color-success);">91.25%</div>
+                                        <div class="stat-label">มัธยมศึกษาตอนต้น (ม.3)</div>
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted); text-align: right;">
+                                        สำเร็จ 16,919 คน<br>จากสมัคร 18,541 คน
+                                    </div>
+                                </div>
+                                <div class="stat-box" style="display: flex; justify-content: space-between; align-items: center; text-align: left; padding: 1rem;">
+                                    <div>
+                                        <div class="stat-num" style="font-size: 1.4rem; color: var(--color-accent);">87.96%</div>
+                                        <div class="stat-label">มัธยมศึกษาตอนปลาย (ม.6)</div>
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted); text-align: right;">
+                                        สำเร็จ 10,467 คน<br>จากสมัคร 11,900 คน
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5;">
+                                <i class="fa-solid fa-circle-exclamation"></i> **การรู้หนังสือ (Target 4.6):** ประชากรอายุ 15-59 ปี ในเชียงใหม่อ่านออกเขียนได้และมีทักษะคำนวณขั้นพื้นฐานสูงถึง **ร้อยละ 99.83** (ข้อมูลฐานข้อมูล TPMAP 2568)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub Tab Content 4.2 -->
+            <div id="ind-4-2" class="indicator-panel">
+                <div class="content-row">
+                    <div class="col-8">
+                        <div class="dashboard-box">
+                            <div class="box-header">
+                                <h3 class="box-title"><i class="fa-solid fa-child"></i> แนวโน้มอัตราเด็กปฐมวัย (0-5 ปี) ที่มีพัฒนาการสมวัย (ปี 2561-2566)</h3>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="childDevChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="dashboard-box">
+                            <div class="box-header">
+                                <h3 class="box-title"><i class="fa-solid fa-eye-dropper"></i> การเข้าเรียนระดับปฐมวัย</h3>
+                            </div>
+                            <div class="stat-box" style="padding: 1.5rem; margin-bottom: 1rem; border-color: rgba(16, 185, 129, 0.2); background: rgba(16, 185, 129, 0.04);">
+                                <div class="stat-num" style="font-size: 2.2rem; color: var(--color-success);">72.48%</div>
+                                <div class="stat-label" style="font-size: 0.85rem; font-weight: 600; color: #fff; margin-top: 0.25rem;">
+                                    อัตราการเข้าเรียนอย่างน้อย 1 ปี ก่อนเข้าประถมฯ
+                                </div>
+                                <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem; display: flex; justify-content: space-around;">
+                                    <span>เด็กชาย: 72.88%</span>
+                                    <span>เด็กหญิง: 72.07%</span>
+                                </div>
+                            </div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; padding: 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2);">
+                                <i class="fa-solid fa-triangle-exclamation" style="color: var(--color-danger);"></i> **ข้อมูลเฝ้าระวัง:** สถิติพัฒนาการสมวัยในระดับจังหวัดของเด็กแรกเกิด - 5 ปี มีแนวโน้มลดลงอย่างต่อเนื่องจากปี 2561 ที่เคยมีพัฒนาการสูงถึงร้อยละ 93.88 ลงมาอยู่ที่ **ร้อยละ 75.15** ในปี 2566 ซึ่งต่ำกว่าเกณฑ์ประเทศ ถือเป็นประเด็นสำคัญที่ต้องกำหนดแผนพัฒนาเชิงลึก
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub Tab Content 4.3 & 4.4 -->
+            <div id="ind-4-3" class="indicator-panel">
+                <div class="content-row">
+                    <div class="col-6">
+                        <div class="dashboard-box">
+                            <div class="box-header">
+                                <h3 class="box-title"><i class="fa-solid fa-gears"></i> สัดส่วนการเข้าเรียนสายอาชีพ : สายสามัญ ม.ปลาย (ปีการศึกษา 2568)</h3>
+                            </div>
+                            <div class="chart-container" style="height: 250px;">
+                                <canvas id="vocGenChart"></canvas>
+                            </div>
+                            <div style="margin-top: 1.25rem; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; text-align: center;">
+                                ผู้เรียนสายสามัญศึกษา (ม.ปลาย): **ร้อยละ 74.41** (37,639 คน)<br>
+                                ผู้เรียนสายอาชีพ (ปวช.): **ร้อยละ 25.59** (12,946 คน)<br>
+                                <span style="color: var(--color-warning); font-size: 0.8rem;"><i class="fa-solid fa-triangle-exclamation"></i> สัดส่วนอยู่ที่ 26:74 ยังห่างจากเป้าหมายประเทศที่พยายามผลักดันให้อยู่ที่ 50:50</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-6">
+                        <div class="dashboard-box">
+                            <div class="box-header">
+                                <h3 class="box-title"><i class="fa-solid fa-laptop-code"></i> ทักษะสารสนเทศและการสื่อสาร (ประชากรอายุ 6 ปีขึ้นไป)</h3>
+                            </div>
+                            <div class="stat-grid" style="grid-template-columns: 1fr; gap: 1.25rem;">
+                                <div class="stat-box" style="text-align: left; display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <div class="stat-label">สัดส่วนผู้ใช้ประชากรที่ใช้อินเทอร์เน็ต</div>
+                                        <div class="stat-num" style="color: var(--color-accent); font-size: 2rem; margin-top: 0.25rem;">85.31%</div>
+                                    </div>
+                                    <div style="font-size: 0.85rem; color: var(--text-muted); text-align: right;">
+                                        ผู้ใช้ 1,438.1k คน<br>จาก 1,685.6k คน
+                                    </div>
+                                </div>
+                                <div class="stat-box" style="text-align: left; display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <div class="stat-label">สัดส่วนผู้มีหรือใช้โทรศัพท์มือถือ</div>
+                                        <div class="stat-num" style="color: var(--color-success); font-size: 2rem; margin-top: 0.25rem;">92.74%</div>
+                                    </div>
+                                    <div style="font-size: 0.85rem; color: var(--text-muted); text-align: right;">
+                                        ผู้ใช้ 1,563.3k คน<br>จาก 1,685.6k คน
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 1.25rem; padding: 0.8rem; border-radius: 8px; background: rgba(255,255,255,0.03); font-size: 0.8rem; color: var(--text-muted);">
+                                *ข้อมูลสำมะโนประชากร สำนักงานสถิติแห่งชาติ ปี 2568 ไตรมาสที่ 1 ประชากรส่วนใหญ่เข้าถึงการเชื่อมต่อและการใช้มือถือในเกณฑ์สูง แต่ยังขาดข้อมูลเชิงลึกในทักษะเขียนโปรแกรมหรือคณิตศาสตร์ขั้นสูง
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub Tab Content 4.5 & 4.c -->
+            <div id="ind-4-5" class="indicator-panel">
+                <div class="content-row">
+                    <div class="col-6">
+                        <div class="dashboard-box">
+                            <div class="box-header">
+                                <h3 class="box-title"><i class="fa-solid fa-venus-mars"></i> ดัชนีความเท่าเทียมทางเพศ (GPI) ในโอกาสเข้าเรียน (ปี 2567)</h3>
+                            </div>
+                            <div class="chart-container" style="height: 250px;">
+                                <canvas id="gpiChart"></canvas>
+                            </div>
+                            <div style="margin-top: 1.25rem; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6;">
+                                *ค่าอ้างอิงความเท่าเทียมกันอย่างสมบูรณ์เท่ากับ **1.00**
+                                <ul class="bullet-list" style="margin-top: 0.5rem;">
+                                    <li>ระดับปฐมวัย (1.01) และประถมศึกษา (1.02) มีสัดส่วนโอกาสชายหญิงใกล้เคียงกัน</li>
+                                    <li>ระดับมัธยมศึกษาตอนต้น (0.80) และมัธยมปลาย (0.88) มีสัดส่วนโอกาสที่นักเรียนหญิงเข้าศึกษาต่อมากกว่านักเรียนชายชัดเจน</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="dashboard-box">
+                            <div class="box-header">
+                                <h3 class="box-title"><i class="fa-solid fa-user-tie"></i> การพัฒนาศักยภาพครูผู้สอน (Target 4.c)</h3>
+                            </div>
+                            <div style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7;">
+                                <p style="margin-bottom: 1rem;">มาตรการพัฒนาคุณภาพครูตามมาตรฐานคุณวุฒิและมาตรฐานวิชาชีพของ คุรุสภา ดำเนินการผ่านกลไกดังนี้:</p>
+                                <ul class="bullet-list" style="margin-bottom: 1.5rem;">
+                                    <li>**ประเมินข้อตกลงในการพัฒนางาน (PA):** กำหนดให้ครูต้องได้รับการพัฒนาตนเองอย่างน้อยปีละ 2 ครั้ง โดยจัดทำแผนพัฒนาตนเองรายบุคคล (Individual Development Plan: ID Plan) เพื่อสะท้อนการเรียนการสอนสู่สมรรถนะผู้เรียน</li>
+                                    <li>**ส่งเสริมครูในสาขาที่ขาดแคลน:** สำนักงานฯ จัดการเตรียมความพร้อมและฝึกอบรมในหลักสูตรเฉพาะทาง เช่น การพัฒนาครูผู้สอนโรงเรียนเรียนรวมและโรงเรียนการศึกษาพิเศษในการจัดการสอนคนหูหนวก และนักเรียนที่มีภาวะบกพร่องทางการเรียนรู้ (LD) ด้านการอ่านเขียน</li>
+                                </ul>
+                                <div style="padding: 1rem; border-radius: 12px; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.2); color: #fff;">
+                                    <i class="fa-solid fa-lightbulb"></i> **ปัญหาที่ตรวจพบ:** หลักสูตรการพัฒนาครูบางส่วนยังไม่ตอบสนองต่อปัญหาหน้างานจริงและขาดการติดตามผลลัพธ์ว่าคะแนนของผู้เรียนเพิ่มขึ้นจริงหรือไม่ ควรเน้นขยายผลผ่านกระบวนการชุมชนการเรียนรู้ทางวิชาชีพ (PLC) ในสถานศึกษาต่อไป
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub Tab Content 4.a -->
+            <div id="ind-4-a" class="indicator-panel">
+                <div class="content-row">
+                    <div class="col-8">
+                        <div class="dashboard-box">
+                            <div class="box-header">
+                                <h3 class="box-title"><i class="fa-solid fa-school"></i> ร้อยละของโรงเรียนที่มีการเข้าถึงบริการและอุปกรณ์พื้นฐาน (จาก 1,606 โรงเรียน)</h3>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="schoolWashChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-4">
+                        <div class="dashboard-box">
+                            <div class="box-header">
+                                <h3 class="box-title"><i class="fa-solid fa-circle-info"></i> รายละเอียดการเข้าถึงบริการพื้นฐาน</h3>
+                            </div>
+                            <div style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">
+                                <p style="margin-bottom: 0.75rem;">จากการสำรวจข้อมูลโรงเรียนทุกสังกัด (สพฐ. 690 แห่ง, สปท. 676 แห่ง, สช. 154 แห่ง, สกร. 25 แห่ง, สอศ. 15 แห่ง, พศ. 28 แห่ง, ตชด. 18 แห่ง) รวม 1,606 แห่ง:</p>
+                                <ul class="bullet-list" style="margin-bottom: 1.25rem;">
+                                    <li>**ไฟฟ้า:** เข้าถึงเกือบ 100% (1,597 แห่ง มีโรงเรียน ตชด. บางแห่งในพื้นที่สูงห่างไกลที่ต้องใช้โซลาร์เซลล์ทดแทน)</li>
+                                    <li>**น้ำดื่มพื้นฐาน & สุขอนามัยแยกเพศ:** ทุกโรงเรียนผ่านเกณฑ์ 100%</li>
+                                    <li>**อินเทอร์เน็ตเพื่อการศึกษา:** เข้าถึงเพียง **ร้อยละ 56.47 (907 แห่ง)**</li>
+                                    <li>**คอมพิวเตอร์เพื่อการศึกษา:** มีใช้เพียง **ร้อยละ 42.90 (689 แห่ง)**</li>
+                                </ul>
+                                <div style="padding: 1rem; border-radius: 12px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.2); color: #fff; font-size: 0.8rem;">
+                                    <i class="fa-solid fa-info-circle"></i> **ประเด็นท้าทายสำคัญ:** โครงสร้างพื้นฐานทางเทคโนโลยีในโรงเรียนขนาดเล็กและห่างไกล (โดยเฉพาะอินเทอร์เน็ตและคอมพิวเตอร์) ยังไม่ครอบคลุม ส่งผลต่อโอกาสการเรียนรู้ดิจิทัลของผู้เรียน
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: INSIGHTS & ACTIONS -->
+        <div id="tab-insights" class="tab-content">
+            <div class="content-row">
+                <div class="col-6">
+                    <div class="dashboard-box">
+                        <div class="box-header">
+                            <h3 class="box-title" style="color: var(--color-danger);"><i class="fa-solid fa-triangle-exclamation"></i> สรุปสภาพปัญหาและข้อจำกัดในพื้นที่</h3>
+                        </div>
+                        <div class="insight-list">
+                            <div class="insight-item">
+                                <div class="insight-badge danger"><i class="fa-solid fa-database"></i></div>
+                                <div class="insight-content">
+                                    <h4>ระบบฐานข้อมูลและตัวชี้วัดยังไม่เป็นปัจจุบัน</h4>
+                                    <p>ยังไม่มีฐานข้อมูลกลางในระดับจังหวัดสำหรับการรวบรวมดัชนีชี้วัด SDG4 จากทุกสังกัด ข้อมูลบางตัวชี้วัดกระจัดกระจายและไม่เสร็จสมบูรณ์ หรือไม่สอดคล้องกับสภาพจริงของโรงเรียนขนาดเล็ก</p>
+                                </div>
+                            </div>
+                            <div class="insight-item">
+                                <div class="insight-badge danger"><i class="fa-solid fa-gas-pump"></i></div>
+                                <div class="insight-content">
+                                    <h4>ข้อจำกัดการเดินทางในพื้นที่ห่างไกล</h4>
+                                    <p>ราคาน้ำมันเชื้อเพลิงที่ปรับตัวสูงขึ้น ส่งผลกระทบต่อครูผู้สอนในพื้นที่ถิ่นทุรกันดารหรือโรงเรียนบนดอยสูงในการเดินทางเข้ามาเข้าร่วมกิจกรรมพัฒนาครูแบบ Onsite ในตัวเมือง</p>
+                                </div>
+                            </div>
+                            <div class="insight-item">
+                                <div class="insight-badge danger"><i class="fa-solid fa-clock"></i></div>
+                                <div class="insight-content">
+                                    <h4>การจัดสรรงบประมาณล่าช้าจากส่วนกลาง</h4>
+                                    <p>กระบวนการอนุมัติและชี้แจงกรอบแนวทางโครงการจากกระทรวงล่าช้า ส่งผลให้การดำเนินโครงการขับเคลื่อนและประเมินประสิทธิภาพครูผู้เรียนมีเวลาน้อยและถูกเลื่อนไปครึ่งปีหลัง</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6">
+                    <div class="dashboard-box">
+                        <div class="box-header">
+                            <h3 class="box-title" style="color: var(--color-success);"><i class="fa-solid fa-check-circle"></i> แนวทางการปรับปรุงและแผนงานระยะถัดไป</h3>
+                        </div>
+                        <div class="insight-list">
+                            <div class="insight-item">
+                                <div class="insight-badge success"><i class="fa-solid fa-network-wired"></i></div>
+                                <div class="insight-content">
+                                    <h4>ปรับใช้รูปแบบ Hybrid (Onsite + Online)</h4>
+                                    <p>เพื่อแก้ไขอุปสรรคการเดินทางของครูในพื้นที่สูงและลดค่าใช้จ่าย ให้การอบรมสามารถเข้าร่วมผ่านออนไลน์เพื่อรับความรู้และแชร์ข้อมูลได้อย่างครบถ้วน</p>
+                                </div>
+                            </div>
+                            <div class="insight-item">
+                                <div class="insight-badge success"><i class="fa-solid fa-chart-pie"></i></div>
+                                <div class="insight-content">
+                                    <h4>นำเข้าฐานข้อมูลกลางด้าน Data Governance</h4>
+                                    <p>เร่งดำเนินการเก็บรวมรวมข้อมูลจากพื้นที่นำเข้าโครงสร้างฐานข้อมูล Power BI เพื่อให้ทุกหน่วยงานสามารถร่วมวิเคราะห์ความก้าวหน้าดัชนีชี้วัดตัวเดียวกันได้อย่างโปร่งใส</p>
+                                </div>
+                            </div>
+                            <div class="insight-item">
+                                <div class="insight-badge success"><i class="fa-solid fa-bullseye"></i></div>
+                                <div class="insight-content">
+                                    <h4>คัดเลือก Best Practices และทบทวน Roadmap</h4>
+                                    <p>จัดประชุมตัดสินผลการประกวดโครงการต้นแบบของสถานศึกษา เพื่อนำกรณีศึกษาที่ดีไปขยายผล และทบทวนความเหมาะสมของตัวชี้วัดย่อยในแผนที่นำทางระดับจังหวัดร่วมกับคณะทำงานในไตรมาส 3-4</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Chart Configuration Script -->
+    <script>
+        // Tab switching logic
+        function switchTab(tabId, el) {
+            // Remove active classes
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(item => item.classList.remove('active'));
+            
+            // Add active classes
+            el.classList.add('active');
+            const targetTab = document.getElementById('tab-' + tabId);
+            targetTab.classList.add('active');
+
+            // Change page title
+            const titles = {
+                'overview': 'สรุปภาพรวมการดำเนินงานขับเคลื่อน SDG4',
+                'budget': 'การติดตามงบประมาณและการใช้จ่าย',
+                'indicators': 'ความก้าวหน้าดัชนีชี้วัดรายเป้าหมายย่อย',
+                'insights': 'ปัญหา อุปสรรค และแนวทางแก้ไขการดำเนินงาน'
+            };
+            document.getElementById('page-title').innerText = titles[tabId];
+        }
+
+        // Sub-tab switching logic for indicators
+        function switchSubTab(panelId, el) {
+            const container = el.parentElement;
+            container.querySelectorAll('.sub-nav-btn').forEach(btn => btn.classList.remove('active'));
+            el.classList.add('active');
+
+            const tabContent = container.parentElement;
+            tabContent.querySelectorAll('.indicator-panel').forEach(panel => panel.classList.remove('active'));
+            document.getElementById(panelId).classList.add('active');
+        }
+
+        // --- Chart.js Configurations ---
+
+        // Chart styling defaults
+        Chart.defaults.color = '#a0aec0';
+        Chart.defaults.font.family = "'Sarabun', 'Outfit', sans-serif";
+        const gridColor = 'rgba(255, 255, 255, 0.05)';
+
+        // 1. Pre/Post-Test Chart
+        const prePostCtx = document.getElementById('prePostChart').getContext('2d');
+        new Chart(prePostCtx, {
+            type: 'bar',
+            data: {
+                labels: ['ก่อนอบรม (Pre-test)', 'หลังอบรม (Post-test)'],
+                datasets: [{
+                    label: 'คะแนนทดสอบเฉลี่ย (เต็ม 20)',
+                    data: [12.00, 15.11],
+                    backgroundColor: ['rgba(255, 255, 255, 0.1)', 'rgba(0, 242, 254, 0.7)'],
+                    borderColor: ['rgba(255, 255, 255, 0.2)', '#00f2fe'],
+                    borderWidth: 1.5,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 20,
+                        grid: { color: gridColor }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // 2. Budget Bar Chart
+        const budgetBarCtx = document.getElementById('budgetBarChart').getContext('2d');
+        new Chart(budgetBarCtx, {
+            type: 'bar',
+            data: {
+                labels: ['กิจกรรม 1', 'กิจกรรม 2', 'กิจกรรม 3', 'กิจกรรม 4', 'กิจกรรม 5', 'กิจกรรม 6', 'กิจกรรม 7'],
+                datasets: [
+                    {
+                        label: 'งบประมาณจัดสรร (บาท)',
+                        data: [0, 17850, 57450, 11300, 23200, 17440, 2760],
+                        backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                        borderColor: 'rgba(255, 255, 255, 0.2)',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'ใช้จ่ายจริง (บาท)',
+                        data: [0, 14680, 57860, 0, 0, 0, 0],
+                        backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                        borderColor: '#10b981',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top', labels: { boxWidth: 12 } }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: gridColor }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // 3. Budget Pie Chart
+        const budgetPieCtx = document.getElementById('budgetPieChart').getContext('2d');
+        new Chart(budgetPieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['เบิกจ่ายแล้วจริง', 'คงเหลือจัดสรร (75%)', 'งบส่วนที่เหลือรอจัดสรร'],
+                datasets: [{
+                    data: [72540, 24960, 32500],
+                    backgroundColor: [
+                        'rgba(16, 185, 129, 0.75)',
+                        'rgba(0, 242, 254, 0.75)',
+                        'rgba(255, 255, 255, 0.08)'
+                    ],
+                    borderColor: [
+                        '#10b981',
+                        '#00f2fe',
+                        'rgba(255, 255, 255, 0.15)'
+                    ],
+                    borderWidth: 1.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, padding: 15 } }
+                },
+                cutout: '65%'
+            }
+        });
+
+        // 4. ONET Chart
+        const onetCtx = document.getElementById('onetChart').getContext('2d');
+        new Chart(onetCtx, {
+            type: 'bar',
+            data: {
+                labels: ['ภาษาไทย', 'คณิตศาสตร์', 'วิทยาศาสตร์', 'ภาษาอังกฤษ', 'คะแนนเฉลี่ยรวม'],
+                datasets: [
+                    {
+                        label: 'O-NET ชั้นประถมศึกษาปีที่ 6',
+                        data: [54.38, 29.33, 43.35, 34.94, 40.50],
+                        backgroundColor: 'rgba(59, 130, 246, 0.65)',
+                        borderColor: '#3b82f6',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'O-NET ชั้นมัธยมศึกษาปีที่ 3',
+                        data: [51.74, 27.62, 35.76, 32.99, 37.03],
+                        backgroundColor: 'rgba(197, 25, 45, 0.65)',
+                        borderColor: '#c5192d',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top', labels: { boxWidth: 12 } }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: gridColor }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // 5. Early Childhood Development Trend Line Chart
+        const childDevCtx = document.getElementById('childDevChart').getContext('2d');
+        new Chart(childDevCtx, {
+            type: 'line',
+            data: {
+                labels: ['ปี 2561', 'ปี 2562', 'ปี 2563', 'ปี 2564', 'ปี 2565', 'ปี 2566'],
+                datasets: [
+                    {
+                        label: 'จังหวัดเชียงใหม่',
+                        data: [93.88, 95.99, 84.32, 84.10, 80.70, 75.15],
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.05)',
+                        tension: 0.3,
+                        fill: true,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#ef4444'
+                    },
+                    {
+                        label: 'ระดับประเทศ (อ้างอิง)',
+                        data: [96.60, 97.36, 88.08, 82.87, 85.14, 79.97],
+                        borderColor: 'rgba(255, 255, 255, 0.3)',
+                        backgroundColor: 'transparent',
+                        tension: 0.3,
+                        borderDash: [5, 5],
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(255, 255, 255, 0.5)'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top', labels: { boxWidth: 12 } }
+                },
+                scales: {
+                    y: {
+                        min: 70,
+                        max: 100,
+                        grid: { color: gridColor }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // 6. Vocational vs General Chart
+        const vocGenCtx = document.getElementById('vocGenChart').getContext('2d');
+        new Chart(vocGenCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['ม.ปลาย สายสามัญ', 'ปวช. สายอาชีพ'],
+                datasets: [{
+                    data: [37639, 12946],
+                    backgroundColor: ['rgba(255, 255, 255, 0.08)', 'rgba(197, 25, 45, 0.75)'],
+                    borderColor: ['rgba(255, 255, 255, 0.2)', '#c5192d'],
+                    borderWidth: 1.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10 } }
+                },
+                cutout: '65%'
+            }
+        });
+
+        // 7. Gender Parity Index Chart
+        const gpiCtx = document.getElementById('gpiChart').getContext('2d');
+        new Chart(gpiCtx, {
+            type: 'bar',
+            data: {
+                labels: ['ปฐมวัย', 'ประถมศึกษา', 'มัธยมศึกษาตอนต้น', 'มัธยมศึกษาตอนปลาย'],
+                datasets: [
+                    {
+                        label: 'ดัชนี GPI (ชาย : หญิง)',
+                        data: [1.01, 1.02, 0.80, 0.88],
+                        backgroundColor: 'rgba(0, 242, 254, 0.65)',
+                        borderColor: '#00f2fe',
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 1.5,
+                        grid: { color: gridColor },
+                        ticks: {
+                            callback: function(value) {
+                                return value === 1.0 ? '1.0 (สมบูรณ์)' : value;
+                            }
+                        }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // 8. School WASH / Basic Services Chart
+        const schoolWashCtx = document.getElementById('schoolWashChart').getContext('2d');
+        new Chart(schoolWashCtx, {
+            type: 'bar',
+            data: {
+                labels: ['ไฟฟ้า', 'อินเทอร์เน็ตใช้สอน', 'คอมพิวเตอร์ใช้สอน', 'น้ำดื่มสะอาด', 'สุขอนามัยแยกเพศ', 'สิ่งอำนวยความสะดวกล้างมือ', 'โครงสร้างผู้บกพร่อง'],
+                datasets: [{
+                    label: 'สัดส่วนโรงเรียนที่เข้าถึงบริการ (%)',
+                    data: [99.43, 56.47, 42.90, 100, 100, 100, 100],
+                    backgroundColor: 'rgba(16, 185, 129, 0.65)',
+                    borderColor: '#10b981',
+                    borderWidth: 1.5,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: gridColor }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
